@@ -12,9 +12,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: unzip -q MeuControleFinanceiro.zip
-      - run: cd MeuControleFinanceiro && gradle assembleDebug
+      - name: Montar projeto e compilar
+        run: |
+          ls -la
+          if [ ! -f settings.gradle.kts ] && ls *.zip >/dev/null 2>&1; then
+            unzip -oq "$(ls *.zip | head -1)"
+          fi
+          DIR=$(dirname "$(find . -name settings.gradle.kts | head -1)")
+          cd "$DIR"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: MeuControleFinanceiro/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/build/outputs/apk/debug/app-debug.apk"
